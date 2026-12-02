@@ -1,0 +1,34 @@
+
+# ---------------------------------------------------------------
+# Global pipeline settings
+# ---------------------------------------------------------------
+test_size: 0.2
+random_state: 42
+cv_folds: 5
+n_trials: 12
+experiment_name: Bank_Marketing_DVC_Pipeline
+
+# ---------------------------------------------------------------
+# Balanced multi-criteria champion selection
+# ---------------------------------------------------------------
+selection:
+  positive_label: "yes"
+  max_accuracy_gap_pct: 5.0
+
+  weights:
+    f1_yes: 0.25
+    recall_yes: 0.15
+    f1_macro: 0.20
+    roc_auc: 0.15
+    model_size_mb: 0.10
+    training_time_seconds: 0.075
+    prediction_time_ms: 0.075
+
+  fallback_if_none_eligible: smallest_gap
+  gap_penalty_in_search: true
+  gap_penalty_weight: 1.0
+
+measurement:
+  training_time_repeats: 3
+  prediction_n_samples: 50
+  prediction_repeats: 5

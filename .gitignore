@@ -1,0 +1,61 @@
+# ============================================================
+# BANK MARKETING CAMPAIGN PREDICTION - MLOps
+# ============================================================
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+myenv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.streamlit/secrets.toml
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+logs/
+*.log
+
+# DVC temporary files and cache
+.dvc/cache/
+.dvc/tmp/
+
+# Model files
+# Keep only the champion model for Streamlit deployment
+models/*.pkl
+!models/model.pkl
+*.joblib
+
+# Dataset files
+# Keep local datasets out of GitHub
+data/**/*.csv
+
+# Keep DVC tracking metadata
+!data/**/*.dvc
+!data/**/.gitignore
+
+# Temporary files
+*.tmp
+*.bak

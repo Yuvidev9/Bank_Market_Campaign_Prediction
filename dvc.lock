@@ -1,0 +1,167 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/bank_marketing.csv
+      hash: md5
+      md5: e6b0ca77f3f200ec5428e04dd104da53
+      size: 4610348
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 0dfb897c034a3b44f911324a294d0420
+      size: 1378
+    outs:
+    - path: data/ingested/bank_marketing.csv
+      hash: md5
+      md5: 79e041e70056120085e2496a652368cc
+      size: 3580456
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/bank_marketing.csv
+      hash: md5
+      md5: 79e041e70056120085e2496a652368cc
+      size: 3580456
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 6e1873b9d94f0d2c29bc10a7b0532682
+      size: 1495
+    params:
+      params.yaml:
+        random_state: 42
+        test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 82b7fdcff5459bbd25bfaabc2f7ec047
+      size: 715614
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 42280da1015690f76f19f53635ccb9f3
+      size: 2863733
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 82b7fdcff5459bbd25bfaabc2f7ec047
+      size: 715614
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 42280da1015690f76f19f53635ccb9f3
+      size: 2863733
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: c95997f487389beea1b05094f50363c2
+      size: 2247
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 25e5756aad09e1357117da2e5de9a4ac
+      size: 705536
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: d5fe8ef51aefb9dd03cf8d6894a4e9a6
+      size: 2823365
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 9accef47b6f5113d1918db8eeca1e23a
+      size: 37217
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f893cfc29c23d447c44b78278ce3fc5e
+      size: 148858
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: d5fe8ef51aefb9dd03cf8d6894a4e9a6
+      size: 2823365
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f893cfc29c23d447c44b78278ce3fc5e
+      size: 148858
+    - path: src/model_building.py
+      hash: md5
+      md5: 9d97b741da58ef0f3e42f38c3c899059
+      size: 40275
+    params:
+      params.yaml:
+        cv_folds: 5
+        experiment_name: Bank_Marketing_DVC_Pipeline
+        measurement:
+          training_time_repeats: 3
+          prediction_n_samples: 50
+          prediction_repeats: 5
+        n_trials: 12
+        random_state: 42
+        selection:
+          positive_label: yes
+          max_accuracy_gap_pct: 5.0
+          weights:
+            f1_yes: 0.25
+            recall_yes: 0.15
+            f1_macro: 0.2
+            roc_auc: 0.15
+            model_size_mb: 0.1
+            training_time_seconds: 0.075
+            prediction_time_ms: 0.075
+          fallback_if_none_eligible: smallest_gap
+          gap_penalty_in_search: true
+          gap_penalty_weight: 1.0
+    outs:
+    - path: models
+      hash: md5
+      md5: 86a79bead1fc8d213e25b5a61456bf00.dir
+      size: 84258826
+      nfiles: 10
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 8dfe6226eb41f821a1a7f5d03587e23f
+      size: 1083
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 3081efb785f5d1739d35bb6c010c56fa
+      size: 1567
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 25ba6ec1d0464eb5bce8d6fac2afbd2c
+      size: 16086
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 25e5756aad09e1357117da2e5de9a4ac
+      size: 705536
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 9accef47b6f5113d1918db8eeca1e23a
+      size: 37217
+    - path: models
+      hash: md5
+      md5: 86a79bead1fc8d213e25b5a61456bf00.dir
+      size: 84258826
+      nfiles: 10
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 25ba6ec1d0464eb5bce8d6fac2afbd2c
+      size: 16086
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 77a5baf6f95e7e418679a4bad029a68b
+      size: 14730
+    params:
+      params.yaml:
+        experiment_name: Bank_Marketing_DVC_Pipeline
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 75a18d3c57d3ee431b7c20aba8537b9e
+      size: 16966
+    - path: reports/metrics.json
+      hash: md5
+      md5: 816393021dee1bfb1c909e8c82f90659
+      size: 1007
