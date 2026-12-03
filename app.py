@@ -1,4 +1,3 @@
-
 """
 Streamlit serving application for the Bank Marketing MLOps Pipeline.
 
@@ -29,6 +28,11 @@ from src.monitor_drift import (
     load_inference_logs,
     load_reference_data,
     log_inference,
+    render_html_report,
+    generate_alert_markdown,
+    DRIFT_JSON_PATH,
+    DRIFT_HTML_PATH,
+    DRIFT_ALERT_MD_PATH,
 )
 
 
@@ -36,7 +40,7 @@ from src.monitor_drift import (
 # PROJECT PATHS
 # -----------------------------------------------------------------------------
 
-PROJECT_ROOT = Path(__file__).parent
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 MODEL_PATH = PROJECT_ROOT / "models" / "model.pkl"
 
@@ -773,7 +777,7 @@ with tab_metrics:
                   portions of cross-validation folds.
                 - **Test Accuracy:** Accuracy on the untouched final
                   test dataset.
-                
+
                 Test accuracy is used only for final evaluation and comparison.
                 It is not used to select the production champion.
                 """
@@ -859,9 +863,7 @@ with tab_metrics:
 
 with tab_monitoring:
 
-    st.header(
-        "Production Data Drift & Quality Monitoring"
-    )
+    st.header("Production Data Drift & Quality Monitoring")
 
     st.write(
         "Monitoring production inputs against the reference training dataset using "
@@ -869,121 +871,289 @@ with tab_monitoring:
         "**Chi-Square** tests for categorical features."
     )
 
-    col_btn1, col_btn2 = st.columns([1, 4])
+    # Read the latest production inference log on every Streamlit rerun.
+    log_df = load_inference_logs(INFERENCE_LOG_PATH)
 
-    with col_btn1:
-
-        run_check = st.button(
-            "Run Drift Check",
-            type="primary",
-        )
-
-    log_df = load_inference_logs(
-        INFERENCE_LOG_PATH
+    reference_exists = (
+        REFERENCE_DATA_PATH.exists()
+        or (PROJECT_ROOT / "data" / "raw" / "bank_marketing.csv").exists()
     )
 
-    if not log_df.empty:
+    info_col1, info_col2 = st.columns(2)
 
-        st.write(
-            f"**Total production records logged:** `{len(log_df)}`"
+    info_col1.metric(
+        "Production Inferences",
+        len(log_df),
+    )
+
+    info_col2.metric(
+        "Reference Dataset",
+        "Available" if reference_exists else "Missing",
+    )
+
+    st.caption(
+        f"Inference log: `{INFERENCE_LOG_PATH}`"
+    )
+
+    if not reference_exists:
+
+        st.error(
+            "Reference dataset was not found. Make sure `data/processed/train.csv` "
+            "or `data/raw/bank_marketing.csv` is included in the deployed repository."
         )
 
-        if run_check or len(log_df) >= 5:
+    # IMPORTANT:
+    # This button is always displayed.
+    # It is not placed inside an if-not-empty condition.
 
-            if (
-                REFERENCE_DATA_PATH.exists()
-                or (
-                    PROJECT_ROOT
-                    / "data"
-                    / "raw"
-                    / "bank_marketing.csv"
-                ).exists()
-            ):
+    run_check = st.button(
+        "Run Drift Check",
+        type="primary",
+        use_container_width=False,
+        key="run_drift_check_button",
+    )
 
-                ref_df = load_reference_data(
-                    REFERENCE_DATA_PATH
+    if run_check:
+
+        if log_df.empty:
+
+            st.warning(
+                "No production inference records are available yet. "
+                "Go to the Live Inference tab and submit predictions first."
+            )
+
+        elif len(log_df) < 2:
+
+            st.warning(
+                f"Only {len(log_df)} production record is available. "
+                "At least 2 real inference records are required for statistical drift tests."
+            )
+
+        elif not reference_exists:
+
+            st.error(
+                "Cannot run drift analysis because the reference dataset is missing."
+            )
+
+        else:
+
+            try:
+
+                with st.spinner(
+                    "Comparing production data with the reference dataset..."
+                ):
+
+                    # Load reference data.
+
+                    ref_df = load_reference_data(
+                        REFERENCE_DATA_PATH
+                    )
+
+                    # Perform drift analysis.
+
+                    report = analyze_drift(
+                        ref_df,
+                        log_df,
+                    )
+
+                    # Create the reports directory if necessary.
+
+                    DRIFT_JSON_PATH.parent.mkdir(
+                        parents=True,
+                        exist_ok=True,
+                    )
+
+                    # Save JSON report.
+
+                    with open(
+                        DRIFT_JSON_PATH,
+                        "w",
+                        encoding="utf-8",
+                    ) as report_file:
+
+                        json.dump(
+                            report,
+                            report_file,
+                            indent=4,
+                        )
+
+                    # Save HTML report.
+
+                    render_html_report(
+                        report,
+                        DRIFT_HTML_PATH,
+                    )
+
+                    # Generate Markdown alert report.
+
+                    alert_markdown = generate_alert_markdown(
+                        report,
+                        DRIFT_ALERT_MD_PATH,
+                    )
+
+                    # Store the latest report in Streamlit session state.
+
+                    st.session_state["latest_drift_report"] = report
+
+                    st.session_state["latest_drift_markdown"] = (
+                        alert_markdown
+                    )
+
+                st.success(
+                    "Drift check completed successfully. Reports generated."
                 )
 
-                report = analyze_drift(
-                    ref_df,
-                    log_df,
+            except Exception as error:
+
+                st.error(
+                    "Drift check failed. See the error details below."
                 )
 
-                status_color = (
-                    "red"
-                    if report["dataset_drift_detected"]
-                    else "green"
+                st.exception(error)
+
+    # -------------------------------------------------------------------------
+    # DISPLAY LATEST DRIFT REPORT
+    # -------------------------------------------------------------------------
+
+    report = st.session_state.get(
+        "latest_drift_report"
+    )
+
+    if report:
+
+        st.divider()
+
+        st.subheader(
+            "Drift Analysis Results"
+        )
+
+        if report["dataset_drift_detected"]:
+
+            st.error(
+                "⚠️ DRIFT DETECTED"
+            )
+
+        else:
+
+            st.success(
+                "✅ HEALTHY DISTRIBUTION"
+            )
+
+        metric1, metric2, metric3 = st.columns(3)
+
+        metric1.metric(
+            "Drifted Features",
+            f"{report['drifted_features']} / {report['total_features']}",
+        )
+
+        metric2.metric(
+            "Drift Share",
+            f"{report['drift_share_pct']}%",
+        )
+
+        metric3.metric(
+            "Production Samples",
+            report["current_samples"],
+        )
+
+        st.caption(
+            f"Report timestamp: {report['timestamp']}"
+        )
+
+        # Build feature-level drift results table.
+
+        drift_rows = []
+
+        for feature_name, feature_data in report["features"].items():
+
+            drift_rows.append({
+
+                "Feature": feature_name,
+
+                "Type": feature_data["feature_type"],
+
+                "Test": feature_data["test_method"],
+
+                "Status": (
+                    "DRIFT ⚠️"
+                    if feature_data["drift_detected"]
+                    else "HEALTHY ✅"
+                ),
+
+                "p-value": round(
+                    feature_data["p_value"],
+                    4,
+                ),
+
+                "Statistic": round(
+                    feature_data["statistic"],
+                    4,
+                ),
+
+                "Reference": feature_data["reference_summary"],
+
+                "Production": feature_data["current_summary"],
+
+            })
+
+        st.dataframe(
+            pd.DataFrame(drift_rows),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        # ---------------------------------------------------------------------
+        # DOWNLOAD REPORTS
+        # ---------------------------------------------------------------------
+
+        download_col1, download_col2 = st.columns(2)
+
+        if DRIFT_HTML_PATH.exists():
+
+            with open(
+                DRIFT_HTML_PATH,
+                "rb",
+            ) as html_file:
+
+                download_col1.download_button(
+                    "Download HTML Report",
+                    data=html_file.read(),
+                    file_name="drift_report.html",
+                    mime="text/html",
                 )
 
-                status_msg = (
-                    "⚠️ DRIFT DETECTED"
-                    if report["dataset_drift_detected"]
-                    else "✅ HEALTHY DISTRIBUTION"
-                )
+        markdown_report = st.session_state.get(
+            "latest_drift_markdown",
+            "",
+        )
 
-                st.markdown(
-                    f"#### Status: :{status_color}[{status_msg}]"
-                )
+        if markdown_report:
 
-                st.write(
-                    f"Drifted features: "
-                    f"**{report['drifted_features']} / "
-                    f"{report['total_features']}** "
-                    f"({report['drift_share_pct']}%)"
-                )
+            download_col2.download_button(
+                "Download Markdown Alert",
+                data=markdown_report,
+                file_name="drift_alert.md",
+                mime="text/markdown",
+            )
 
-                drift_rows = []
+    # -------------------------------------------------------------------------
+    # RECENT PRODUCTION INFERENCE LOGS
+    # -------------------------------------------------------------------------
 
-                for feat, d in report["features"].items():
+    with st.expander(
+        "View Recent Production Logs (Last 10 Requests)"
+    ):
 
-                    drift_rows.append({
+        if log_df.empty:
 
-                        "Feature": feat,
+            st.info(
+                "No production inference logs are available yet."
+            )
 
-                        "Type": d["feature_type"],
-
-                        "Test": d["test_method"],
-
-                        "Status": (
-                            "DRIFT ⚠️"
-                            if d["drift_detected"]
-                            else "HEALTHY ✅"
-                        ),
-
-                        "p-value": round(
-                            d["p_value"],
-                            4
-                        ),
-
-                        "Statistic": round(
-                            d["statistic"],
-                            4
-                        ),
-
-                        "Reference": d["reference_summary"],
-
-                        "Production": d["current_summary"],
-                    })
-
-                st.dataframe(
-                    pd.DataFrame(drift_rows),
-                    use_container_width=True,
-                    hide_index=True,
-                )
-
-        with st.expander(
-            "View Recent Production Logs (Last 10 Requests)"
-        ):
+        else:
 
             st.dataframe(
                 log_df.tail(10),
                 use_container_width=True,
                 hide_index=True,
             )
-
-    else:
-
-        st.info(
-            "No production inferences logged yet. "
-            "Head over to the 'Live Inference' tab to submit predictions."
-        )
