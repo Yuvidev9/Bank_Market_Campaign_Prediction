@@ -98,8 +98,8 @@ jobs:
         if: steps.evaluate_drift.outputs.should_retrain == 'true'
         run: |
           echo "Starting automated model retraining pipeline..."
-          pytest tests/ -v
           dvc repro
+          pytest tests/ -v
           dvc metrics show
 
       - name: Quality gate validation for retrained champion
