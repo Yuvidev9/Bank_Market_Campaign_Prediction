@@ -1,3 +1,4 @@
+
 name: Bank Marketing MLOps CI/CD
 
 on:
@@ -22,6 +23,7 @@ env:
 jobs:
   train:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,11 +38,13 @@ jobs:
       - name: Install training and testing dependencies
         run: pip install -r requirements-dvc.txt
 
-      - name: Run unit and integration tests (pytest)
-        run: pytest tests/ -v
-
+      # Generate processed datasets and model artifacts first
       - name: Run DVC pipeline (train, compare, select champion, evaluate)
         run: dvc repro
+
+      # Run tests after DVC generates the required datasets
+      - name: Run unit and integration tests (pytest)
+        run: pytest tests/ -v
 
       - name: Show metrics
         run: dvc metrics show
@@ -79,16 +83,20 @@ jobs:
           print(f"Fallback used : {fallback}")
 
           failures = []
+
           if test_acc < min_acc:
               failures.append("test accuracy below minimum")
+
           if gap >= max_gap:
               failures.append("champion accuracy gap not strictly below threshold")
+
           if fallback:
               failures.append("no model met the accuracy-gap rule (fallback was used)")
 
           if failures:
               print("QUALITY GATE FAILED: " + "; ".join(failures))
               sys.exit(1)
+
           print("Quality gate passed")
           PY
 
@@ -111,8 +119,10 @@ jobs:
   docker:
     needs: train
     runs-on: ubuntu-latest
+
     env:
       HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -136,13 +146,19 @@ jobs:
       - name: Smoke test the container
         run: |
           docker run -d --name bank-marketing-app -p 8501:8501 $IMAGE_NAME:latest
+
           for i in $(seq 1 30); do
             if curl -sf http://localhost:8501/_stcore/health; then
-              echo; echo "App is healthy"; exit 0
+              echo
+              echo "App is healthy"
+              exit 0
             fi
             sleep 2
           done
-          echo "App did not become healthy"; docker logs bank-marketing-app; exit 1
+
+          echo "App did not become healthy"
+          docker logs bank-marketing-app
+          exit 1
 
       - name: Log in to Docker Hub
         if: github.event_name == 'push' && env.HAS_DOCKERHUB == 'true'
@@ -155,7 +171,9 @@ jobs:
         if: github.event_name == 'push' && env.HAS_DOCKERHUB == 'true'
         run: |
           IMAGE=${{ secrets.DOCKERHUB_USERNAME }}/$IMAGE_NAME
+
           docker tag $IMAGE_NAME:latest $IMAGE:latest
           docker tag $IMAGE_NAME:latest $IMAGE:${{ github.sha }}
+
           docker push $IMAGE:latest
           docker push $IMAGE:${{ github.sha }}
