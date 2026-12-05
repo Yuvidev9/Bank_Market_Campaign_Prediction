@@ -4,300 +4,806 @@
     <meta charset="utf-8">
     <title>Bank Marketing MLOps - Data Drift Monitoring</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; margin: 0; padding: 24px; color: #1e293b; }
-        .container { max-width: 960px; margin: 0 auto; }
-        .header { background: white; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .badge { display: inline-block; padding: 6px 14px; border-radius: 16px; color: white; font-weight: bold; font-size: 14px; background: #ef4444; }
-        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
-        .stat-card { background: #f1f5f9; padding: 12px; border-radius: 8px; text-align: center; }
-        .stat-num { font-size: 20px; font-weight: bold; color: #0f172a; }
-        .stat-label { font-size: 12px; color: #64748b; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 24px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 16px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            background: #dc2626;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .stat-card {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center;">
                 <div>
-                    <h1 style="margin: 0 0 6px 0; font-size: 24px;">🏦 Bank Marketing - Production Data Drift Report</h1>
-                    <div style="color: #64748b; font-size: 13px;">Analyzed at: 2026-12-02T15:21:42.304780+00:00</div>
+                    <h1 style="margin: 0 0 6px 0; font-size: 24px;">
+                        🏦 Bank Marketing - Production Data Drift Report
+                    </h1>
+                    <div style="color: #64748b; font-size: 13px;">
+                        Analyzed at: 2026-12-03T10:38:41.700834+00:00
+                    </div>
                 </div>
                 <div class="badge">DRIFT DETECTED</div>
             </div>
             <div class="stats">
                 <div class="stat-card">
-                    <div class="stat-num">36156</div>
+                    <div class="stat-num">
+                        36156
+                    </div>
                     <div class="stat-label">Reference Samples</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-num">200</div>
+                    <div class="stat-num">
+                        229
+                    </div>
                     <div class="stat-label">Production Logs</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-num">16 / 16</div>
+                    <div class="stat-num">
+                        16 /
+                        16
+                    </div>
                     <div class="stat-label">Drifted Features</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-num">100.0%</div>
+                    <div class="stat-num">
+                        100.0%
+                    </div>
                     <div class="stat-label">Drift Share</div>
                 </div>
             </div>
         </div>
-        <h2 style="font-size: 18px; margin-bottom: 12px;">Feature Drift Tests (Kolmogorov-Smirnov &amp; Chi-Square)</h2>
+        <h2 style="font-size: 18px; margin-bottom: 12px;">
+            Feature Drift Tests (Kolmogorov-Smirnov &amp; Chi-Square)
+        </h2>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">age</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        age
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.8167</b></div>
-                <div>Reference: <b style="color: #0f172a;">40.91 (±10.60)</b></div>
-                <div>Production: <b style="color: #0f172a;">65.69 (±7.45)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.6957
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 40.91, Std: 10.60
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 61.66, Std: 12.70
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">balance</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        balance
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.9351</b></div>
-                <div>Reference: <b style="color: #0f172a;">1356.91 (±3003.81)</b></div>
-                <div>Production: <b style="color: #0f172a;">12800.55 (±3445.86)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.9161
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 1356.91, Std: 3003.85
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 13890.00, Std: 9188.20
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">day</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        day
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.7952</b></div>
-                <div>Reference: <b style="color: #0f172a;">15.82 (±8.33)</b></div>
-                <div>Production: <b style="color: #0f172a;">27.43 (±2.28)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.6817
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 15.82, Std: 8.33
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 25.99, Std: 4.49
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">campaign</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        campaign
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.9041</b></div>
-                <div>Reference: <b style="color: #0f172a;">2.76 (±3.09)</b></div>
-                <div>Production: <b style="color: #0f172a;">12.44 (±4.01)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.7775
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 2.76, Std: 3.09
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 11.01, Std: 5.32
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">pdays</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        pdays
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.8189</b></div>
-                <div>Reference: <b style="color: #0f172a;">40.18 (±99.94)</b></div>
-                <div>Production: <b style="color: #0f172a;">45.52 (±22.70)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.7914
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 40.18, Std: 99.94
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 39.78, Std: 26.09
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">previous</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        previous
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.9255</b></div>
-                <div>Reference: <b style="color: #0f172a;">0.58 (±2.39)</b></div>
-                <div>Production: <b style="color: #0f172a;">6.90 (±2.58)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.7989
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 0.58, Std: 2.39
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 6.03, Std: 3.33
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">previously_contacted</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(numeric · Kolmogorov-Smirnov)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        previously_contacted
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Numeric · Kolmogorov-Smirnov)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">0.8176</b></div>
-                <div>Reference: <b style="color: #0f172a;">0.18 (±0.39)</b></div>
-                <div>Production: <b style="color: #0f172a;">1.00 (±0.00)</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        0.7914
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Mean: 0.18, Std: 0.39
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Mean: 0.97, Std: 0.16
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">job</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        job
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">1538.1786</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: blue-collar</b></div>
-                <div>Production: <b style="color: #0f172a;">top: retired</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        1326.8239
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 12, Top: blue-collar
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 6, Top: retired
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">marital</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        marital
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">322.2104</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: married</b></div>
-                <div>Production: <b style="color: #0f172a;">top: divorced</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        275.5041
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 3, Top: married
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 3, Top: divorced
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">education</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        education
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">186.4891</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: secondary</b></div>
-                <div>Production: <b style="color: #0f172a;">top: tertiary</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        229.3107
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 4, Top: secondary
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 3, Top: tertiary
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">default</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        default
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">371.4327</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: no</b></div>
-                <div>Production: <b style="color: #0f172a;">top: no</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        350.0254
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 2, Top: no
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 2, Top: no
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">housing</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        housing
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">156.8159</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: yes</b></div>
-                <div>Production: <b style="color: #0f172a;">top: no</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        191.6797
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 2, Top: yes
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 2, Top: no
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">loan</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        loan
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">48.6633</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: no</b></div>
-                <div>Production: <b style="color: #0f172a;">top: no</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        34.3867
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 2, Top: no
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 2, Top: no
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">contact</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        contact
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">1083.8535</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: cellular</b></div>
-                <div>Production: <b style="color: #0f172a;">top: telephone</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        922.8961
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 3, Top: cellular
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 3, Top: telephone
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">month</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        month
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">4489.9230</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: may</b></div>
-                <div>Production: <b style="color: #0f172a;">top: mar</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        4855.7765
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 12, Top: may
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 6, Top: mar
+                    </b>
+                </div>
             </div>
         </div>
         
-        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: white;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="background: white; border: 1px solid #e2e8f0;
+                    border-radius: 10px; padding: 16px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between;
+                        align-items: center; margin-bottom: 8px;">
                 <div>
-                    <strong style="font-size: 16px; color: #1e293b;">poutcome</strong>
-                    <span style="margin-left: 8px; font-size: 12px; color: #64748b;">(categorical · Chi-Square)</span>
+                    <strong style="font-size: 16px; color: #1e293b;">
+                        poutcome
+                    </strong>
+                    <span style="margin-left: 8px; font-size: 12px;
+                                 color: #64748b;">
+                        (Categorical · Chi-Square)
+                    </span>
                 </div>
-                <span style="background: #ef4444; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px;">DRIFT</span>
+                <span style="background: #dc2626; color: white;
+                             padding: 3px 10px; border-radius: 12px;
+                             font-weight: bold; font-size: 12px;">
+                    DRIFT
+                </span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 13px; color: #64748b;">
-                <div>p-value: <b style="color: #0f172a;">0.0000</b></div>
-                <div>Statistic: <b style="color: #0f172a;">2254.6484</b></div>
-                <div>Reference: <b style="color: #0f172a;">top: unknown</b></div>
-                <div>Production: <b style="color: #0f172a;">top: success</b></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr);
+                        gap: 8px; font-size: 13px; color: #64748b;">
+                <div>p-value:
+                    <b style="color: #0f172a;">
+                        0.0000
+                    </b>
+                </div>
+                <div>Statistic:
+                    <b style="color: #0f172a;">
+                        1990.9392
+                    </b>
+                </div>
+                <div>Reference:
+                    <b style="color: #0f172a;">
+                        Unique: 4, Top: unknown
+                    </b>
+                </div>
+                <div>Production:
+                    <b style="color: #0f172a;">
+                        Unique: 4, Top: success
+                    </b>
+                </div>
             </div>
         </div>
         

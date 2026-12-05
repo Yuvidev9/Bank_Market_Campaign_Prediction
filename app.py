@@ -1,3 +1,4 @@
+
 """
 Streamlit serving application for the Bank Marketing MLOps Pipeline.
 
@@ -42,15 +43,18 @@ from src.monitor_drift import (
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-MODEL_PATH = PROJECT_ROOT / "models" / "model.pkl"
+# Streamlit deployment artifacts
+ARTIFACTS_DIR = PROJECT_ROOT / "streamlit_artifacts"
 
-SELECTION_PATH = PROJECT_ROOT / "reports" / "model_selection.json"
+MODEL_PATH = ARTIFACTS_DIR / "model.pkl"
 
-METRICS_PATH = PROJECT_ROOT / "reports" / "metrics.json"
+SELECTION_PATH = ARTIFACTS_DIR / "model_selection.json"
 
-DETAILS_PATH = PROJECT_ROOT / "reports" / "evaluation_details.json"
+METRICS_PATH = ARTIFACTS_DIR / "metrics.json"
 
-COMPARISON_CSV_PATH = PROJECT_ROOT / "reports" / "model_comparison.csv"
+DETAILS_PATH = ARTIFACTS_DIR / "evaluation_details.json"
+
+COMPARISON_CSV_PATH = ARTIFACTS_DIR / "model_comparison.csv"
 
 
 # -----------------------------------------------------------------------------
